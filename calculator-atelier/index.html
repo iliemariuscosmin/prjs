@@ -22,6 +22,9 @@
       <button class="nav-item active" data-view="adancime-ceas">
         <span class="nav-icon">🕐</span> Adâncime ceas
       </button>
+      <button class="nav-item" data-view="volum-rasina">
+        <span class="nav-icon">🫗</span> Volum rășină
+      </button>
       <button class="nav-item nav-item--soon" disabled title="În curând">
         <span class="nav-icon">➕</span> (în curând)
       </button>
@@ -120,9 +123,150 @@
       </div>
     </section>
 
+    <section id="view-volum-rasina" class="view">
+      <header class="view-header">
+        <h1>Calculator volum rășină</h1>
+        <p class="subtitle">Calculează câtă rășină și întăritor îți trebuie pentru o turnare dreptunghiulară, în orice unitate măsori — și câte straturi ai nevoie dacă adâncimea depășește limita de turnare într-o singură trecere.</p>
+      </header>
+
+      <div class="layout">
+
+        <div class="card form-card">
+          <h2>Date de intrare</h2>
+
+          <div class="mode-toggle" id="rasinaModeToggle" role="tablist">
+            <button type="button" class="mode-btn active" data-mode="dreptunghi">Formă dreptunghiulară</button>
+            <button type="button" class="mode-btn" data-mode="river">River table</button>
+          </div>
+
+          <div class="field">
+            <label for="unitateDimensiuni">Unitate de măsură
+              <span class="hint">se aplică la toate dimensiunile de mai jos</span>
+            </label>
+            <div class="input-unit">
+              <select id="unitateDimensiuni">
+                <option value="mm">milimetri (mm)</option>
+                <option value="cm" selected>centimetri (cm)</option>
+                <option value="m">metri (m)</option>
+                <option value="inch">inch (in)</option>
+                <option value="ft">picioare (ft)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="rasinaLungime">Lungime</label>
+            <div class="input-unit">
+              <input type="number" id="rasinaLungime" min="0" step="0.1" placeholder="ex: 120" inputmode="decimal">
+              <span class="unit" data-unit-label>cm</span>
+            </div>
+          </div>
+
+          <div class="field" id="latimeSimplaWrap">
+            <label for="rasinaLatime">Lățime</label>
+            <div class="input-unit">
+              <input type="number" id="rasinaLatime" min="0" step="0.1" placeholder="ex: 60" inputmode="decimal">
+              <span class="unit" data-unit-label>cm</span>
+            </div>
+          </div>
+
+          <div class="field" id="latimiRiverWrap" hidden>
+            <label>Lățimi măsurate de-a lungul piesei
+              <span class="hint">măsoară canalul din loc în loc (ex. din 10 în 10 cm) — calculatorul face media</span>
+            </label>
+            <div id="latimiRiverRows" class="river-rows"></div>
+            <button type="button" class="add-measurement" id="adaugaLatime">+ Adaugă măsurătoare</button>
+          </div>
+
+          <div class="field">
+            <label for="rasinaInaltime">Înălțime (adâncime turnare)</label>
+            <div class="input-unit">
+              <input type="number" id="rasinaInaltime" min="0" step="0.1" placeholder="ex: 1" inputmode="decimal">
+              <span class="unit" data-unit-label>cm</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="rasinaRaport">Raport amestec (rășină : întăritor)
+              <span class="hint">după volum — verifică fișa tehnică a rășinii tale</span>
+            </label>
+            <div class="input-unit">
+              <select id="rasinaRaport">
+                <option value="1:1">1 : 1</option>
+                <option value="2:1" selected>2 : 1</option>
+                <option value="3:1">3 : 1</option>
+                <option value="4:1">4 : 1</option>
+                <option value="5:1">5 : 1</option>
+                <option value="10:3">10 : 3</option>
+                <option value="custom">Personalizat…</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field ratio-custom" id="raportCustomWrap" hidden>
+            <div class="ratio-custom-row">
+              <div class="input-unit">
+                <input type="number" id="raportCustomA" min="0.1" step="0.1" value="2" inputmode="decimal">
+                <span class="unit">părți rășină</span>
+              </div>
+              <span class="ratio-sep">:</span>
+              <div class="input-unit">
+                <input type="number" id="raportCustomB" min="0.1" step="0.1" value="1" inputmode="decimal">
+                <span class="unit">părți întăritor</span>
+              </div>
+            </div>
+          </div>
+
+          <button class="advanced-toggle" id="rasinaAdvancedToggle" type="button">
+            <span class="chev">▸</span> Opțiuni avansate
+          </button>
+          <div class="advanced-panel" id="rasinaAdvancedPanel" hidden>
+            <div class="field">
+              <label for="rasinaMarja">Marjă de risipă/siguranță
+                <span class="hint">adăugată la cantitatea recomandată de cumpărat, pentru pierderi la amestecare</span>
+              </label>
+              <div class="input-unit">
+                <input type="number" id="rasinaMarja" min="0" step="1" value="10" inputmode="decimal">
+                <span class="unit">%</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="rasinaLimitaStrat">Limită adâncime per strat
+                <span class="hint">peste această adâncime, calculatorul recomandă turnare în mai multe straturi</span>
+              </label>
+              <div class="input-unit">
+                <input type="number" id="rasinaLimitaStrat" min="0" step="0.1" value="6" inputmode="decimal">
+                <span class="unit">mm</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card result-card">
+          <h2>Rezultat</h2>
+          <div id="rasinaResultBody">
+            <div class="placeholder">Completează toate câmpurile pentru a vedea rezultatul.</div>
+          </div>
+        </div>
+
+        <div class="card diagram-card">
+          <h2>Schemă turnare</h2>
+          <div id="rasinaDiagramWrap" class="diagram-wrap">
+            <div class="placeholder">Diagrama apare aici după completarea datelor.</div>
+          </div>
+          <div class="legend">
+            <span><i class="sw sw-resin"></i> Rășină</span>
+            <span><i class="sw sw-hardener"></i> Întăritor</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
   </main>
 </div>
 
 <script src="script.js"></script>
+<script src="resina.js"></script>
 </body>
 </html>
