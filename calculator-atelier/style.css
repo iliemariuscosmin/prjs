@@ -1,0 +1,470 @@
+/* ============================================================
+   Calculatoare Atelier — tokens
+   Lemn (wood) + alamă/brass (mecanism) + oțel (ax) — cele trei
+   materiale reale dintr-un ceas de lemn, folosite ca paletă.
+   ============================================================ */
+
+:root {
+  --paper: #ede6d6;
+  --paper-grid: rgba(36, 28, 19, 0.055);
+  --surface: #fbf8f1;
+  --surface-2: #f2ecdd;
+  --ink: #241c13;
+  --ink-soft: #6e6353;
+  --line: #d9cfb9;
+  --line-strong: #c3b696;
+
+  --wood: #9c5a2e;
+  --wood-dark: #7a431f;
+  --brass: #93752e;
+  --brass-soft: #f1e6c3;
+  --mechanism: #211d17;
+  --shaft: #3c4a5c;
+
+  --good: #3f7d4a;
+  --good-bg: #e4efe1;
+  --warn: #a8631f;
+  --warn-bg: #f7ebd6;
+  --bad: #b23a2e;
+  --bad-bg: #f7e2de;
+
+  --rail-bg: #1c1610;
+  --rail-ink: #ece3d1;
+  --rail-ink-soft: #9c9078;
+  --rail-line: rgba(255, 255, 255, 0.08);
+  --rail-active: #9c5a2e;
+
+  --radius: 10px;
+  --sidebar-w: 250px;
+
+  --font-display: "Zilla Slab", Georgia, "Times New Roman", serif;
+  --font-body: "Karla", "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #17130e;
+    --paper-grid: rgba(216, 185, 104, 0.045);
+    --surface: #221b13;
+    --surface-2: #2b2217;
+    --ink: #f1e9d9;
+    --ink-soft: #b7ab92;
+    --line: #3b3123;
+    --line-strong: #4d4130;
+
+    --wood: #d08c50;
+    --wood-dark: #e8a868;
+    --brass: #d8b968;
+    --brass-soft: #362b18;
+    --mechanism: #0c0a07;
+    --shaft: #8fa3b8;
+
+    --good: #6fbf7a;
+    --good-bg: #1e3322;
+    --warn: #e0a04a;
+    --warn-bg: #3a2c14;
+    --bad: #e07d6f;
+    --bad-bg: #3a201c;
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper: #17130e;
+  --paper-grid: rgba(216, 185, 104, 0.045);
+  --surface: #221b13;
+  --surface-2: #2b2217;
+  --ink: #f1e9d9;
+  --ink-soft: #b7ab92;
+  --line: #3b3123;
+  --line-strong: #4d4130;
+
+  --wood: #d08c50;
+  --wood-dark: #e8a868;
+  --brass: #d8b968;
+  --brass-soft: #362b18;
+  --mechanism: #0c0a07;
+  --shaft: #8fa3b8;
+
+  --good: #6fbf7a;
+  --good-bg: #1e3322;
+  --warn: #e0a04a;
+  --warn-bg: #3a2c14;
+  --bad: #e07d6f;
+  --bad-bg: #3a201c;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+}
+
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ---------- Sidebar: raftul de scule — rămâne mereu închis la culoare ---------- */
+
+.sidebar {
+  width: var(--sidebar-w);
+  flex: 0 0 var(--sidebar-w);
+  background: var(--rail-bg);
+  color: var(--rail-ink);
+  padding: 22px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 2px 8px 16px;
+  border-bottom: 1px solid var(--rail-line);
+}
+
+.brand-icon { font-size: 21px; }
+.brand-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 16.5px;
+  letter-spacing: 0.01em;
+}
+
+.nav-group-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--rail-ink-soft);
+  padding: 0 10px 9px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  color: var(--rail-ink);
+  padding: 10px 10px;
+  border-radius: 7px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.nav-item:hover:not(:disabled) { background: rgba(255, 255, 255, 0.07); }
+
+.nav-item.active {
+  background: var(--rail-active);
+  color: #fff4e9;
+  font-weight: 700;
+}
+
+.nav-item--soon {
+  color: #5f584a;
+  cursor: default;
+}
+
+.nav-icon { font-size: 15px; width: 18px; text-align: center; }
+
+/* ---------- Content: hârtie de atelier, cu grilă fină de desen tehnic ---------- */
+
+.content {
+  flex: 1;
+  padding: 34px 42px 64px;
+  max-width: 1120px;
+  background-image:
+    linear-gradient(var(--paper-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--paper-grid) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
+.view { display: none; }
+.view.active { display: block; }
+
+.view-header h1 {
+  font-family: var(--font-display);
+  margin: 0 0 8px;
+  font-size: 25px;
+  font-weight: 700;
+  text-wrap: balance;
+  letter-spacing: 0.005em;
+}
+
+.subtitle {
+  margin: 0 0 26px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  max-width: 62ch;
+  line-height: 1.55;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-areas:
+    "form result"
+    "form diagram";
+  gap: 20px;
+  align-items: start;
+}
+
+.form-card { grid-area: form; }
+.result-card { grid-area: result; }
+.diagram-card { grid-area: diagram; }
+
+.card {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 22px 24px 26px;
+  box-shadow: 0 1px 3px rgba(30, 20, 5, 0.06);
+}
+
+/* repere de colț, ca la un desen tehnic / marcaj de tăiere */
+.card::before,
+.card::after {
+  content: "";
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  pointer-events: none;
+  opacity: 0.55;
+}
+.card::before {
+  top: -1px;
+  left: -1px;
+  border-top: 1.5px solid var(--brass);
+  border-left: 1.5px solid var(--brass);
+}
+.card::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 1.5px solid var(--brass);
+  border-right: 1.5px solid var(--brass);
+}
+
+.card h2 {
+  margin: 0 0 18px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--brass);
+  font-weight: 600;
+}
+
+.field { margin-bottom: 17px; }
+
+.field label {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: var(--ink);
+}
+
+.field .hint {
+  display: block;
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--ink-soft);
+  margin-top: 2px;
+  line-height: 1.4;
+}
+
+.input-unit {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.input-unit:focus-within {
+  border-color: var(--wood);
+  box-shadow: 0 0 0 3px rgba(156, 90, 46, 0.16);
+}
+
+.input-unit input {
+  flex: 1;
+  border: none;
+  outline: none;
+  padding: 10px 12px;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  background: transparent;
+  color: var(--ink);
+  width: 100%;
+  min-width: 0;
+}
+
+.input-unit .unit {
+  padding: 10px 12px;
+  background: var(--brass-soft);
+  color: var(--brass);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+}
+
+.advanced-toggle {
+  background: none;
+  border: none;
+  color: var(--wood);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.advanced-toggle .chev { transition: transform 0.15s ease; font-size: 11px; }
+.advanced-toggle.open .chev { transform: rotate(90deg); }
+
+.advanced-panel {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+
+/* ---------- Rezultat ---------- */
+
+.placeholder {
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  font-style: italic;
+}
+
+.result-main {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 4px;
+  font-family: var(--font-mono);
+}
+
+.result-main .value {
+  font-size: 36px;
+  font-weight: 600;
+  color: var(--wood-dark);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.result-main .unit {
+  font-size: 15px;
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.result-label {
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin-bottom: 18px;
+  line-height: 1.45;
+}
+
+.status-banner {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 11px 13px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  margin-bottom: 16px;
+  border: 1px solid transparent;
+}
+
+.status-banner.good { background: var(--good-bg); color: var(--good); border-color: color-mix(in srgb, var(--good) 30%, transparent); }
+.status-banner.warn { background: var(--warn-bg); color: var(--warn); border-color: color-mix(in srgb, var(--warn) 30%, transparent); }
+.status-banner.bad  { background: var(--bad-bg);  color: var(--bad);  border-color: color-mix(in srgb, var(--bad) 30%, transparent); }
+
+.breakdown {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 16px;
+  row-gap: 9px;
+  font-size: 13.5px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+
+.breakdown dt { color: var(--ink-soft); }
+.breakdown dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------- Diagramă ---------- */
+
+.diagram-wrap {
+  min-height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.diagram-wrap svg { width: 100%; height: auto; overflow: visible; }
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 14px;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.legend span { display: flex; align-items: center; gap: 6px; }
+
+.sw {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.sw-wood  { background: var(--wood); }
+.sw-mech  { background: var(--mechanism); }
+.sw-shaft { background: var(--shaft); }
+.sw-void  { background: var(--line); border: 1px dashed var(--line-strong); }
+
+@media (max-width: 880px) {
+  .app { flex-direction: column; }
+  .sidebar { width: 100%; flex-basis: auto; flex-direction: row; align-items: center; }
+  .nav-group { display: flex; align-items: center; gap: 8px; }
+  .nav-group-label { display: none; }
+  .brand { border-bottom: none; padding-bottom: 0; }
+  .content { padding: 22px; }
+  .layout {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "form"
+      "result"
+      "diagram";
+  }
+}
